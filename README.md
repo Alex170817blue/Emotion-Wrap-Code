@@ -2,7 +2,7 @@
 
 A small NLP project I built to explore the emotional patterns hidden inside WhatsApp chats.
 
-The idea came from Spotify Wrapped: every year we get a summary of what we listened to. I wondered what a similar "wrapped" would look like for conversations. **emotion-wrapped** takes a raw WhatsApp chat export and turns it into a few simple insights: when the conversation was most active, which words appear the most, and a rough sentiment snapshot of the messages.
+The idea came from Spotify Wrapped: every year we get a summary of what we listened to. I wondered what a similar "wrapped" would look like for conversations. Me and my friends created a whatsapp group to write about our emotions, therefore I wanted to give them a nice anc catchy conclusion about their emotive trip all over the year. **emotion-wrapped** takes a raw WhatsApp chat export and turns it into a few simple insights: when the conversation was most active, which words appear the most, and a rough sentiment snapshot of the messages. I've extracted the data and made them into fun and colored ig stories. Looking forward to use this code with a dashboard in order to monitorate the changes and the statistics over the current year.
 
 ---
 
