@@ -136,8 +136,3 @@ Sentiment breakdown:
 
 This tool runs entirely **locally**. No data is sent anywhere. The `data/` folder is in `.gitignore` by default — keep your real chats out of version control.
 
----
-
-## License
-
-MIT
