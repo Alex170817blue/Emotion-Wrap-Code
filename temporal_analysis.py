@@ -1,9 +1,3 @@
-"""
-temporal_analysis.py
---------------------
-Counts messages per day and per month in a WhatsApp chat export,
-then reports the busiest day and month.
-"""
 
 import re
 import os
@@ -15,7 +9,6 @@ MSG_PATTERN = re.compile(r"^\[(\d{2}/\d{2}/\d{2}), .*?\] [^:]+: (.*)")
 
 
 def analyze_file(filepath: str, output_dir: str = "output") -> None:
-    """Parse a chat file and write a temporal activity report."""
     os.makedirs(output_dir, exist_ok=True)
 
     daily: dict[str, int] = defaultdict(int)
@@ -31,7 +24,7 @@ def analyze_file(filepath: str, output_dir: str = "output") -> None:
             monthly[date.strftime("%Y-%m")] += 1
 
     if not daily:
-        print(f"No messages found in {filepath}")
+        print(f"No messages in {filepath}")
         return
 
     busiest_day = max(daily, key=daily.__getitem__)
@@ -41,7 +34,7 @@ def analyze_file(filepath: str, output_dir: str = "output") -> None:
     report_path = os.path.join(output_dir, f"temporal_{base_name}.txt")
 
     with open(report_path, "w", encoding="utf-8") as out:
-        out.write("📅 TEMPORAL ACTIVITY REPORT\n")
+        out.write("TEMPORAL ACTIVITY REPORT\n")
         out.write("=" * 35 + "\n\n")
         out.write(f"File           : {filepath}\n\n")
         out.write(f"Busiest day    : {busiest_day} ({daily[busiest_day]} messages)\n")
