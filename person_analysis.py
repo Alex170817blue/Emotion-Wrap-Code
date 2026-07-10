@@ -1,9 +1,3 @@
-"""
-person_analysis.py
-------------------
-Analyzes messages from a specific sender across one or more WhatsApp chat exports.
-Outputs a report with message counts, peak activity period, and sentiment breakdown.
-"""
 
 import re
 import os
@@ -71,7 +65,7 @@ def generate_report(input_files: list[str], sender: str, output_dir: str = "outp
             overall_sentiment[key] += file_sentiment[key]
 
     with open(report_path, "w", encoding="utf-8") as out:
-        out.write(f"📊 Message report — '{sender}'\n")
+        out.write(f"Message report — '{sender}'\n")
         out.write("=" * 45 + "\n\n")
         out.write(f"Total messages : {total}\n\n")
 
