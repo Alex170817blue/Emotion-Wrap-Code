@@ -1,9 +1,7 @@
 """
-run_all.py
-----------
-Convenience entry point: runs all three analyses on a chat file.
+runs all three analyses on a chat file.
 
-Usage:
+Use:
     python run_all.py chat.txt --sender "Alice" --top 10
 """
 
@@ -35,7 +33,7 @@ def main() -> None:
     print("\n── Person analysis ────────────────────")
     generate_report(args.files, sender=args.sender, output_dir=args.output_dir)
 
-    print(f"\n✅ All reports saved in '{args.output_dir}/'")
+    print(f"\n All reports saved in '{args.output_dir}/'")
 
 
 if __name__ == "__main__":
