@@ -1,9 +1,3 @@
-"""
-word_frequency.py
------------------
-Finds the most frequently used words in a WhatsApp chat export,
-filtering out Italian stopwords and punctuation.
-"""
 
 import argparse
 import os
@@ -14,7 +8,6 @@ import nltk
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 
-# Download required NLTK data on first run
 def _ensure_nltk_data() -> None:
     for resource in ("punkt", "stopwords"):
         try:
@@ -24,7 +17,6 @@ def _ensure_nltk_data() -> None:
 
 
 def top_words(filepath: str, top_n: int = 10) -> list[tuple[str, int]]:
-    """Return the *top_n* most frequent non-stopword words in *filepath*."""
     _ensure_nltk_data()
 
     with open(filepath, encoding="utf-8") as f:
@@ -38,13 +30,12 @@ def top_words(filepath: str, top_n: int = 10) -> list[tuple[str, int]]:
 
 
 def write_report(filepath: str, results: list[tuple[str, int]], output_dir: str = "output") -> None:
-    """Save word frequency results to a text file."""
     os.makedirs(output_dir, exist_ok=True)
     base_name = os.path.splitext(os.path.basename(filepath))[0]
     report_path = os.path.join(output_dir, f"words_{base_name}.txt")
 
     with open(report_path, "w", encoding="utf-8") as f:
-        f.write("🔤 TOP WORDS REPORT\n")
+        f.write("TOP WORDS REPORT\n")
         f.write("=" * 30 + "\n\n")
         for rank, (word, count) in enumerate(results, start=1):
             f.write(f"  {rank:>2}. {word:<20} {count}\n")
