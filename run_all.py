@@ -1,40 +1,31 @@
-"""
-runs all three analyses on a chat file.
 
-Use:
-    python run_all.py chat.txt --sender "Alice" --top 10
-"""
-
-import argparse
-from src.temporal_analysis import analyze_file
-from src.word_frequency import top_words, write_report
-from src.person_analysis import generate_report
+from temporal_analysis import temporal_analysis
+from word_frequency import word_frequency
+from person_analysis import sentiment_breakdown
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="emotion-wrapped — run all NLP analyses on a WhatsApp chat export."
+def run_all(file_path, person_name):
+    print("Starting analysis...")
+
+    temporal_results = temporal_analysis(file_path)
+    word_results = word_frequency(file_path)
+    sentiment_results = sentiment_breakdown(
+        file_path,
+        person_name
     )
-    parser.add_argument("files", nargs="+", help="One or more chat .txt files")
-    parser.add_argument("--sender", required=True, help="Name of the sender to focus on")
-    parser.add_argument("--top", type=int, default=10, help="Top-N words (default: 10)")
-    parser.add_argument("--output-dir", default="output", help="Output directory (default: output/)")
-    args = parser.parse_args()
 
-    print("\n── Temporal analysis ──────────────────")
-    for f in args.files:
-        analyze_file(f, output_dir=args.output_dir)
+    print("\nTemporal analysis:")
+    print(temporal_results)
 
-    print("\n── Word frequency ─────────────────────")
-    for f in args.files:
-        results = top_words(f, top_n=args.top)
-        write_report(f, results, output_dir=args.output_dir)
+    print("\nWord frequency:")
+    print(word_results)
 
-    print("\n── Person analysis ────────────────────")
-    generate_report(args.files, sender=args.sender, output_dir=args.output_dir)
-
-    print(f"\n All reports saved in '{args.output_dir}/'")
+    print("\nSentiment analysis:")
+    print(sentiment_results)
 
 
 if __name__ == "__main__":
-    main()
+    chat_file = "data/chat.txt"
+    person = input("Enter participant name: ")
+
+    run_all(chat_file, person)
