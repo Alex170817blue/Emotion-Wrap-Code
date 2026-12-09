@@ -3,6 +3,64 @@ from datetime import datetime
 
 from chat_parser import parse_chat
 
+import pytest
+
+from chat_parser import (
+    extract_attachment_filename,
+    attachment_type_from_filename,
+)
+
+
+@pytest.mark.parametrize(
+    "text, expected_filename, expected_type",
+    [
+        (
+            "IMG-20250201-WA0001.jpg (file allegato)",
+            "IMG-20250201-WA0001.jpg",
+            "image",
+        ),
+        (
+            "STK-20250201-WA0002.webp (file allegato)",
+            "STK-20250201-WA0002.webp",
+            "sticker",
+        ),
+        (
+            "PTT-20250201-WA0003.opus (file allegato)",
+            "PTT-20250201-WA0003.opus",
+            "audio",
+        ),
+        (
+            "00000022-PHOTO-2025-02-01-19-20-27.jpg",
+            "00000022-PHOTO-2025-02-01-19-20-27.jpg",
+            "image",
+        ),
+        (
+            "00000419-STICKER-2025-02-16-20-41-00.webp",
+            "00000419-STICKER-2025-02-16-20-41-00.webp",
+            "sticker",
+        ),
+        (
+            "00000177-AUDIO-2025-02-06-19-03-20.opus",
+            "00000177-AUDIO-2025-02-06-19-03-20.opus",
+            "audio",
+        ),
+    ],
+)
+def test_extract_attachment_filename(
+    text,
+    expected_filename,
+    expected_type,
+):
+    filename = extract_attachment_filename(text)
+
+    assert filename == expected_filename
+    assert attachment_type_from_filename(filename) == expected_type
+
+
+def test_no_attachment_filename():
+    assert extract_attachment_filename(
+        "Ci vediamo domani!"
+    ) is None
 
 def write_chat(tmp_path, content):
     chat_file = tmp_path / "chat.txt"
@@ -131,3 +189,30 @@ def test_utf8_bom(tmp_path):
 
     assert len(messages) == 1
     assert messages[0].text == "Ciao!"
+
+def test_iphone_attachment_filename(tmp_path):
+    filename = "00000022-PHOTO-2025-02-01-19-20-27.jpg"
+
+    path = write_chat(
+        tmp_path,
+        f"[12/05/24, 14:32] Mario: {filename}\n"
+    )
+
+    messages = parse_chat(path)
+
+    assert len(messages) == 1
+    assert messages[0].attachment_filename == filename
+    assert messages[0].attachment_type == "image"
+
+def test_android_sticker_filename(tmp_path):
+    filename = "STK-20250201-WA0002.webp"
+
+    path = write_chat(
+        tmp_path,
+        f"[12/05/24, 14:32] Mario: {filename}\n"
+    )
+
+    messages = parse_chat(path)
+
+    assert messages[0].attachment_filename == filename
+    assert messages[0].attachment_type == "sticker"

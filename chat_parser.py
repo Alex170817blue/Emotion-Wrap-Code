@@ -3,6 +3,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
+from pathlib import Path
 
 
 @dataclass
@@ -12,6 +13,7 @@ class ChatMessage:
     text: str
     is_system: bool = False
     attachment_type: Optional[str] = None
+    attachment_filename: Optional[str] = None
 
 
 DATE_PATTERN = r"\d{1,2}/\d{1,2}/\d{2,4}"
@@ -79,6 +81,67 @@ ATTACHMENT_EXTENSIONS = {
     "document": (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".txt"),
 }
 
+# Aggiungere dopo ATTACHMENT_EXTENSIONS
+
+WHATSAPP_FILENAME_PATTERN = re.compile(
+    r"""
+    (?<![\w.-])
+    (
+        (?:IMG|STK|PTT|VID)-\d{8}-WA\d+\.(?:jpg|jpeg|png|webp|opus|ogg|m4a|mp3|mp4|mov)
+        |
+        \d+-(?:PHOTO|AUDIO|STICKER|VIDEO|DOCUMENT)-[^\s<>"]+\.
+        (?:jpg|jpeg|png|webp|opus|ogg|m4a|mp3|mp4|mov|pdf|docx?|xlsx?|pptx?|csv)
+    )
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+
+
+def extract_attachment_filename(text: str) -> Optional[str]:
+    match = WHATSAPP_FILENAME_PATTERN.search(text)
+    return match.group(1) if match else None
+
+
+def attachment_type_from_filename(
+    filename: Optional[str],
+) -> Optional[str]:
+
+    if not filename:
+        return None
+
+    name = filename.upper()
+    extension = Path(filename).suffix.lower()
+
+    if "-STICKER-" in name or name.startswith("STK-"):
+        return "sticker"
+
+    if "-PHOTO-" in name or name.startswith("IMG-"):
+        return "image"
+
+    if "-AUDIO-" in name or name.startswith("PTT-"):
+        return "audio"
+
+    if "-VIDEO-" in name or name.startswith("VID-"):
+        return "video"
+
+    if "-DOCUMENT-" in name:
+        return "document"
+
+    if extension in (".jpg", ".jpeg", ".png"):
+        return "image"
+    if extension == ".webp":
+        return "sticker"
+    if extension in (".opus", ".ogg", ".m4a", ".mp3"):
+        return "audio"
+    if extension in (".mp4", ".mov"):
+        return "video"
+    if extension in (
+        ".pdf", ".doc", ".docx", ".xls",
+        ".xlsx", ".ppt", ".pptx", ".csv"
+    ):
+        return "document"
+
+    return None
 
 def parse_timestamp(date: str, time: str) -> datetime:
     formats = (
@@ -151,19 +214,33 @@ def parse_chat(file_path: str) -> list[ChatMessage]:
 
                 sender, text, is_system = parse_message_content(content)
 
+                attachment_filename = extract_attachment_filename(text)
+
                 current_message = ChatMessage(
                     timestamp=parse_timestamp(date, time),
                     sender=sender,
                     text=text,
                     is_system=is_system,
-                    attachment_type=detect_attachment(text),
+                    attachment_type=(
+                        attachment_type_from_filename(attachment_filename)
+                        or detect_attachment(text)
+                    ),
+                    attachment_filename=attachment_filename,
                 )
 
             elif current_message is not None:
                 current_message.text += "\n" + line
 
+                current_message.attachment_filename = extract_attachment_filename(
+                    current_message.text
+                )
+
                 current_message.attachment_type = (
-                    detect_attachment(current_message.text)
+                    attachment_type_from_filename(
+                        current_message.attachment_filename
+                    )
+                    if current_message.attachment_filename
+                    else detect_attachment(current_message.text)
                 )
 
     if current_message is not None:

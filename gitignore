@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# Local data
+data/*
+!data/.gitkeep
+
+# Generated reports
+output/*
+
+# NLTK resources
+nltk_data/

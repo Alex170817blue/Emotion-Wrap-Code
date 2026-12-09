@@ -43,6 +43,89 @@ def prepare_message_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def is_analyzable_text(text: str) -> bool:
+    """Verifica se un messaggio contiene testo analizzabile."""
+
+    if not isinstance(text, str):
+        return False
+
+    return bool(prepare_message_text(text))
+
+
+def classify_probabilities(
+    probabilities,
+    abstain_threshold=0.60,
+    margin_threshold=0.15,
+):
+    """Classifica probabilità negative, neutral e positive."""
+
+    if not 0 <= abstain_threshold <= 1:
+        raise ValueError("abstain_threshold deve essere tra 0 e 1.")
+
+    if not 0 <= margin_threshold <= 1:
+        raise ValueError("margin_threshold deve essere tra 0 e 1.")
+
+    if set(probabilities) != set(LABELS):
+        raise ValueError("Servono le probabilità negative, neutral e positive.")
+
+    scores = {
+        label: float(probabilities[label])
+        for label in LABELS
+    }
+
+    if any(not 0 <= value <= 1 for value in scores.values()):
+        raise ValueError("Le probabilità devono essere comprese tra 0 e 1.")
+
+    ranked = sorted(
+        scores.items(),
+        key=lambda item: item[1],
+        reverse=True,
+    )
+
+    best_label, confidence = ranked[0]
+    second_confidence = ranked[1][1]
+    margin = confidence - second_confidence
+
+    abstained = (
+        confidence < abstain_threshold
+        or margin < margin_threshold
+    )
+
+    return {
+        "label": "uncertain" if abstained else best_label,
+        "model_label": best_label,
+        "confidence": round(confidence, 4),
+        "margin": round(margin, 4),
+        "abstained": abstained,
+        "probabilities": {
+            label: round(scores[label], 4)
+            for label in LABELS
+        },
+    }
+
+
+def aggregate_predictions(predictions):
+    """Aggrega le classificazioni in statistiche complessive."""
+
+    labels = ("negative", "neutral", "positive", "uncertain")
+
+    counts = Counter(
+        prediction["label"]
+        for prediction in predictions
+    )
+
+    total = len(predictions)
+
+    return {
+        "total_analyzed": total,
+        "counts": {
+            label: counts.get(label, 0)
+            for label in labels
+        },
+    }
+
+
+
 def resolve_label_mapping(config):
     """
     Traduce gli indici del modello nelle tre classi canoniche.

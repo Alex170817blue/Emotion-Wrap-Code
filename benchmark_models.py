@@ -112,45 +112,54 @@ def predict(text, tokenizer, model, label_map):
     }
 
 
+
 def calculate_metrics(results, model_name):
+    # FEEL-IT è binario: valutiamo il confronto
+    # positivo/negativo sui soli esempi non neutrali.
+    if model_name == "feel_it":
+        evaluated = [
+            item for item in results
+            if item["expected"] != "neutral"
+        ]
+        labels = ["positive", "negative"]
+    else:
+        evaluated = results
+        labels = ["positive", "negative", "neutral"]
+
     matrix = defaultdict(lambda: defaultdict(int))
 
-    for item in results:
+    for item in evaluated:
         matrix[item["expected"]][item["predicted"]] += 1
 
-    correct = sum(
+    accuracy = sum(
         item["expected"] == item["predicted"]
-        for item in results
-    )
-
-    accuracy = correct / len(results)
+        for item in evaluated
+    ) / len(evaluated)
 
     f1_scores = []
 
     print(f"\n{'=' * 50}")
     print(f"MODEL: {model_name}")
+    print(f"Examples evaluated: {len(evaluated)}")
     print(f"{'=' * 50}")
 
     print("\nCONFUSION MATRIX")
-    print("Expected / Predicted:", LABELS)
+    print("Expected / Predicted:", labels)
 
-    for label in LABELS:
-        print(
-            label,
-            [matrix[label][pred] for pred in LABELS]
-        )
+    for label in labels:
+        print(label, [matrix[label][pred] for pred in labels])
 
-    for label in LABELS:
+    for label in labels:
         tp = matrix[label][label]
 
         fp = sum(
             matrix[other][label]
-            for other in LABELS if other != label
+            for other in labels if other != label
         )
 
         fn = sum(
             matrix[label][other]
-            for other in LABELS if other != label
+            for other in labels if other != label
         )
 
         precision = tp / (tp + fp) if tp + fp else 0
@@ -175,11 +184,19 @@ def calculate_metrics(results, model_name):
     print(f"\nAccuracy: {accuracy:.2%}")
     print(f"Macro F1: {macro_f1:.2%}")
 
+    if model_name == "feel_it":
+        print(
+            "Note: neutral examples excluded. "
+            "This model does not provide a neutral class."
+        )
+
     return {
         "model": model_name,
         "accuracy": accuracy,
         "macro_f1": macro_f1,
+        "evaluated_examples": len(evaluated),
     }
+
 
 
 def main():
